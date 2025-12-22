@@ -1,30 +1,32 @@
-#define Sober 120   // Define max value that we consider sober
-#define Drunk 400   // Define min value that we consider drunk
+#define SOBER_THRESHOLD 120   // Max ADC value considered sober
+#define DRUNK_THRESHOLD 400   // Min ADC value considered drunk
 
-#define MQ3pin 0
+#define MQ3_PIN A0
+#define WARMUP_MS 20000
+#define SAMPLE_INTERVAL_MS 2000
 
-float sensorValue;  //variable to store sensor value
+float sensorValue = 0.0f;
 
 void setup() {
-	Serial.begin(9600); // sets the serial port to 9600
-	Serial.println("MQ3 warming up!");
-	delay(20000); // allow the MQ3 to warm up
+	Serial.begin(9600);
+	Serial.println("MQ3 warming up...");
+	delay(WARMUP_MS);
+	Serial.println("MQ3 ready.");
 }
 
 void loop() {
-	sensorValue = analogRead(MQ3pin); // read analog input pin 0
+	sensorValue = analogRead(MQ3_PIN);
 
 	Serial.print("Sensor Value: ");
 	Serial.print(sensorValue);
-	
-	// Determine the status
-	if (sensorValue < Sober) {
+
+	if (sensorValue < SOBER_THRESHOLD) {
 		Serial.println("  =>  Status: Stone Cold Sober");
-	} else if (sensorValue >= Sober && sensorValue < Drunk) {
+	} else if (sensorValue < DRUNK_THRESHOLD) {
 		Serial.println("  =>  Status: Within legal limits");
 	} else {
 		Serial.println("  =>  Status: DRUNK");
 	}
-	
-	delay(2000);
+
+	delay(SAMPLE_INTERVAL_MS);
 }
